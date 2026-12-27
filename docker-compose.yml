@@ -1,0 +1,10 @@
+# PostgreSQL for local work. The password is for your own machine only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: repairboard
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: repairboard
+    ports:
+      - "5432:5432"
