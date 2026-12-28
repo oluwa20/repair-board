@@ -1,5 +1,7 @@
 # Repair board
 
+[![Tests](https://github.com/oluwa20/repair-board/actions/workflows/tests.yml/badge.svg)](https://github.com/oluwa20/repair-board/actions/workflows/tests.yml)
+
 A repair company gets calls all day: a leaking air conditioner, a fridge that is warm, a washer that won't spin. Repair board shows the office every job in one place: which ones are new, who is on each, and which are finished.
 
 **Where it stands:** the office can add a job while the customer is on the phone, and put a technician on it. A page for the technicians comes next.
@@ -11,7 +13,7 @@ A repair company gets calls all day: a leaking air conditioner, a fridge that is
 - [x] Add a job from the page
 - [x] Assign a technician
 - [ ] The technician's page on a phone: my jobs, mark as done
-- [ ] Tests on every push (GitHub Actions)
+- [x] Tests on every push (GitHub Actions)
 - [ ] A made-up company with sample jobs, so a first visit makes sense at once
 - [ ] Live on Azure
 
