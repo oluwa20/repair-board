@@ -1,0 +1,36 @@
+<form (submit)="$event.preventDefault(); assign()" novalidate>
+    @if (technicians().length > 0) {
+        <select
+            #list
+            [attr.aria-label]="'Technician for ' + job().problem"
+            [value]="choice()"
+            (change)="choice.set(list.value)"
+        >
+            <option value="">Choose a technician</option>
+            @for (technician of technicians(); track technician.id) {
+                <option [value]="technician.id" [selected]="technician.id === choice()">
+                    {{ technician.name }}
+                </option>
+            }
+            <option [value]="someoneNew">Someone new</option>
+        </select>
+    }
+    @if (typing()) {
+        <input
+            #name
+            type="text"
+            autocomplete="off"
+            placeholder="Technician's name"
+            maxlength="100"
+            [attr.aria-label]="'New technician for ' + job().problem"
+            [value]="newName()"
+            (input)="newName.set(name.value)"
+        />
+    }
+    <button type="submit" class="plain" [disabled]="saving()">
+        {{ saving() ? 'Assigning…' : 'Assign' }}
+    </button>
+</form>
+@if (wrong()) {
+    <p role="alert">{{ wrong() }}</p>
+}

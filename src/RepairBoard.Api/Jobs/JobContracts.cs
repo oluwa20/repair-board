@@ -1,3 +1,5 @@
+using RepairBoard.Api.Technicians;
+
 namespace RepairBoard.Api.Jobs;
 
 public sealed record AddJobRequest(string? CustomerName, string? Address, string? Problem)
@@ -25,14 +27,24 @@ public sealed record AddJobRequest(string? CustomerName, string? Address, string
     }
 }
 
+public sealed record AssignJobRequest(Guid? TechnicianId);
+
 public sealed record JobResponse(
     Guid Id,
     string CustomerName,
     string Address,
     string Problem,
     JobStatus Status,
-    DateTimeOffset ReportedAt)
+    DateTimeOffset ReportedAt,
+    TechnicianResponse? Technician)
 {
     public static JobResponse From(Job job) =>
-        new(job.Id, job.CustomerName, job.Address, job.Problem, job.Status, job.ReportedAt);
+        new(
+            job.Id,
+            job.CustomerName,
+            job.Address,
+            job.Problem,
+            job.Status,
+            job.ReportedAt,
+            job.Technician is null ? null : TechnicianResponse.From(job.Technician));
 }

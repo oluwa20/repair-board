@@ -27,7 +27,18 @@ body {
         sans-serif;
 }
 
-/* Buttons look the same everywhere. */
+/* Fields and buttons look the same everywhere. */
+input,
+select {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #868d94;
+    border-radius: 6px;
+    background: var(--ground);
+    color: inherit;
+    font: inherit;
+}
+
 button {
     min-height: 44px;
     padding: 0 18px;
@@ -51,7 +62,8 @@ button:disabled {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: 2px;
 }

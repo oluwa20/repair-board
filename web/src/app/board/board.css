@@ -49,6 +49,10 @@ ul {
     background: var(--lane);
 }
 
+.technicians-missing {
+    margin-bottom: 20px;
+}
+
 .notice p {
     margin: 0 0 14px;
 }

@@ -2,14 +2,14 @@
 
 A repair company gets calls all day: a leaking air conditioner, a fridge that is warm, a washer that won't spin. Repair board shows the office every job in one place: which ones are new, who is on each, and which are finished.
 
-**Where it stands:** the office can see the board and add a job while the customer is on the phone. Putting a technician on a job comes next.
+**Where it stands:** the office can add a job while the customer is on the phone, and put a technician on it. A page for the technicians comes next.
 
 ## The first version
 
 - [x] Take a repair job and list the board (ASP.NET Core, PostgreSQL)
 - [x] See the board: New, Assigned, Done (Angular)
 - [x] Add a job from the page
-- [ ] Assign a technician
+- [x] Assign a technician
 - [ ] The technician's page on a phone: my jobs, mark as done
 - [ ] Tests on every push (GitHub Actions)
 - [ ] A made-up company with sample jobs, so a first visit makes sense at once
@@ -41,6 +41,9 @@ The page uses this API, which you can also call yourself:
 | `POST /api/jobs` | Add a job. Every job starts as `New`. |
 | `GET /api/jobs` | List the board, longest waiting first. Add `?status=New` for one column. |
 | `GET /api/jobs/{id}` | Open one job. |
+| `PUT /api/jobs/{id}/technician` | Put a technician on a job, or hand it to another one. A finished job is refused. |
+| `GET /api/technicians` | List the technicians by name. |
+| `POST /api/technicians` | Add a technician. |
 
 ## Test it
 

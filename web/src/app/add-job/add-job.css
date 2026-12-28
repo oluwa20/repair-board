@@ -30,13 +30,6 @@ label {
 
 input {
     width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid #868d94;
-    border-radius: 6px;
-    background: var(--ground);
-    color: inherit;
-    font: inherit;
 }
 
 input[aria-invalid] {

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using RepairBoard.Api;
 using RepairBoard.Api.Jobs;
+using RepairBoard.Api.Technicians;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapJobs();
+app.MapTechnicians();
 
 // Locally the database is brought up to date on start. A deployed app will do this as its own step.
 if (app.Environment.IsDevelopment())

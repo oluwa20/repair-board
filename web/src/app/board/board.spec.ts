@@ -3,6 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Board } from './board';
 import { Job, JobStatus } from './job';
+import { Technician } from './technician';
+
+const NGOZI: Technician = { id: 'ngozi', name: 'Ngozi Eze' };
+const TUNDE: Technician = { id: 'tunde', name: 'Tunde Bello' };
 
 describe('Board', () => {
     let fixture: ComponentFixture<Board>;
@@ -52,6 +56,7 @@ describe('Board', () => {
     });
 
     it('offers another try when the jobs do not load', async () => {
+        api.expectOne('/api/technicians').flush([]);
         api.expectOne('/api/jobs').flush(null, { status: 503, statusText: 'Unavailable' });
         await fixture.whenStable();
         expect(page.querySelector('[role=alert]')?.textContent).toContain("didn't load");
@@ -81,7 +86,7 @@ describe('Board', () => {
         request.flush(job('Oven will not light', 'New'));
         await fixture.whenStable();
 
-        expect(page.querySelector('form')).toBeNull();
+        expect(page.querySelector('app-add-job')).toBeNull();
         expect(column('New').querySelector('.count')?.textContent?.trim()).toBe('2');
         expect(column('New').textContent).toContain('Oven will not light');
         expect(page.querySelector('[role=status]')?.textContent).toContain(
@@ -95,9 +100,100 @@ describe('Board', () => {
         fill('problem', 'Never mind');
         await press('Cancel');
 
-        expect(page.querySelector('form')).toBeNull();
+        expect(page.querySelector('app-add-job')).toBeNull();
         api.expectNone({ method: 'POST', url: '/api/jobs' });
     });
+
+    it('moves a job to the technician chosen for it', async () => {
+        await answer([job('Fridge is warm', 'New')], [NGOZI, TUNDE]);
+        choose(TUNDE.id);
+        await press('Assign');
+        const request = api.expectOne({
+            method: 'PUT',
+            url: '/api/jobs/Fridge is warm/technician',
+        });
+        expect(request.request.body).toEqual({ technicianId: TUNDE.id });
+        request.flush({ ...job('Fridge is warm', 'Assigned'), technician: TUNDE });
+        await fixture.whenStable();
+
+        expect(column('New').textContent).toContain('No customer is waiting.');
+        expect(column('Assigned').textContent).toContain('With Tunde Bello');
+        expect(page.querySelector('[role=status]')?.textContent).toContain(
+            'Tunde Bello now has: Fridge is warm',
+        );
+    });
+
+    it('takes a new technician by name, and offers them for the next job', async () => {
+        await answer([job('Fridge is warm', 'New'), job('Oven is cold', 'New')], []);
+        const name = column('New').querySelector('input')!;
+        name.value = ' Ngozi Eze ';
+        name.dispatchEvent(new Event('input'));
+        await press('Assign');
+        const added = api.expectOne({ method: 'POST', url: '/api/technicians' });
+        expect(added.request.body).toEqual({ name: 'Ngozi Eze' });
+        added.flush(NGOZI);
+        api.expectOne({ method: 'PUT', url: '/api/jobs/Fridge is warm/technician' }).flush({
+            ...job('Fridge is warm', 'Assigned'),
+            technician: NGOZI,
+        });
+        await fixture.whenStable();
+
+        expect(column('Assigned').textContent).toContain('With Ngozi Eze');
+        expect(column('New').querySelector('select')?.textContent).toContain('Ngozi Eze');
+    });
+
+    it('can hand an assigned job to someone else', async () => {
+        await answer([{ ...job('Fridge is warm', 'Assigned'), technician: NGOZI }], [NGOZI, TUNDE]);
+        expect(page.querySelector('select')).toBeNull();
+        await press('Change');
+        choose(TUNDE.id);
+        await press('Assign');
+        api.expectOne({ method: 'PUT', url: '/api/jobs/Fridge is warm/technician' }).flush({
+            ...job('Fridge is warm', 'Assigned'),
+            technician: TUNDE,
+        });
+        await fixture.whenStable();
+
+        expect(column('Assigned').textContent).toContain('With Tunde Bello');
+        expect(page.querySelector('select')).toBeNull();
+    });
+
+    it('asks for a choice before it assigns', async () => {
+        await answer([job('Fridge is warm', 'New')], [NGOZI]);
+        await press('Assign');
+
+        expect(column('New').querySelector('[role=alert]')?.textContent).toContain(
+            'Choose a technician.',
+        );
+    });
+
+    it('says why when the job is already done', async () => {
+        await answer([job('Fridge is warm', 'New')], [NGOZI]);
+        choose(NGOZI.id);
+        await press('Assign');
+        api.expectOne({ method: 'PUT', url: '/api/jobs/Fridge is warm/technician' }).flush(null, {
+            status: 409,
+            statusText: 'Conflict',
+        });
+        await fixture.whenStable();
+
+        expect(column('New').querySelector('[role=alert]')?.textContent).toContain('already done');
+    });
+
+    it('still shows the jobs when the technicians do not load', async () => {
+        api.expectOne('/api/technicians').flush(null, { status: 503, statusText: 'Unavailable' });
+        await answer([job('Fridge is warm', 'New')]);
+
+        expect(column('New').textContent).toContain('Fridge is warm');
+        expect(column('New').querySelector('form')).toBeNull();
+        expect(page.querySelector('[role=alert]')?.textContent).toContain("can't be assigned");
+    });
+
+    function choose(technician: string) {
+        const list = page.querySelector('select')!;
+        list.value = technician;
+        list.dispatchEvent(new Event('change'));
+    }
 
     async function press(name: string) {
         [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!.click();
@@ -110,7 +206,8 @@ describe('Board', () => {
         input.dispatchEvent(new Event('input'));
     }
 
-    async function answer(jobs: Job[]) {
+    async function answer(jobs: Job[], technicians: Technician[] = []) {
+        api.match('/api/technicians').forEach((request) => request.flush(technicians));
         api.expectOne('/api/jobs').flush(jobs);
         await fixture.whenStable();
     }
@@ -127,6 +224,7 @@ function job(problem: string, status: JobStatus): Job {
         address: '14 Marina Road',
         problem,
         status,
+        technician: null,
         reportedAt: new Date(Date.now() - 2.5 * 60 * 60 * 1000).toISOString(),
     };
 }

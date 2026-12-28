@@ -1,3 +1,5 @@
+using RepairBoard.Api.Technicians;
+
 namespace RepairBoard.Api.Jobs;
 
 /// <summary>One repair that a customer has asked for.</summary>
@@ -23,6 +25,8 @@ public sealed class Job
 
     public DateTimeOffset ReportedAt { get; private set; }
 
+    public Technician? Technician { get; private set; }
+
     /// <summary>Every job starts as <see cref="JobStatus.New"/>, with nobody on it yet.</summary>
     public static Job Report(string customerName, string address, string problem, DateTimeOffset reportedAt) => new()
     {
@@ -33,4 +37,20 @@ public sealed class Job
         Status = JobStatus.New,
         ReportedAt = reportedAt,
     };
+
+    /// <summary>
+    /// Puts a technician on the job, or hands it to another one. A finished job stays with whoever finished it.
+    /// </summary>
+    /// <returns>False when the job is already done.</returns>
+    public bool TryAssign(Technician technician)
+    {
+        if (Status == JobStatus.Done)
+        {
+            return false;
+        }
+
+        Technician = technician;
+        Status = JobStatus.Assigned;
+        return true;
+    }
 }

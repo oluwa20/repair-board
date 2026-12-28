@@ -1,10 +1,13 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { AssignJob } from '../assign-job/assign-job';
 import { Job } from './job';
+import { Technician } from './technician';
 import { timeSince } from './time-since';
 
 /** One job on the board: what is broken, where, and for whom. */
 @Component({
     selector: 'app-job-card',
+    imports: [AssignJob],
     template: `
         <h3>{{ job().problem }}</h3>
         <p>{{ job().address }}</p>
@@ -13,6 +16,24 @@ import { timeSince } from './time-since';
             <p class="waiting">Waiting {{ since() }}</p>
         } @else {
             <p>Reported {{ since() }} ago</p>
+        }
+        @if (job().technician; as technician) {
+            <p class="technician">
+                With {{ technician.name }}
+                @if (job().status === 'Assigned' && technicians() && !changing()) {
+                    <button type="button" class="link" (click)="changing.set(true)">Change</button>
+                }
+            </p>
+        }
+        @if (technicians(); as technicians) {
+            @if (job().status === 'New' || changing()) {
+                <app-assign-job
+                    [job]="job()"
+                    [technicians]="technicians"
+                    (assigned)="changing.set(false); assigned.emit($event)"
+                    (technicianAdded)="technicianAdded.emit($event)"
+                />
+            }
         }
     `,
     styles: `
@@ -35,8 +56,29 @@ import { timeSince } from './time-since';
             color: var(--quiet);
             font-size: 16px;
         }
-        p:last-child {
+        p:nth-of-type(3) {
             margin-top: 8px;
+        }
+        .technician {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 12px;
+            color: var(--ink);
+            font-weight: 600;
+        }
+        .link {
+            min-height: 32px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--ink);
+            font-weight: 400;
+            text-decoration: underline;
+        }
+        app-assign-job {
+            display: block;
+            margin-top: 12px;
         }
         .waiting {
             color: var(--waiting);
@@ -47,6 +89,11 @@ import { timeSince } from './time-since';
 export class JobCard {
     readonly job = input.required<Job>();
     readonly now = input.required<Date>();
+    readonly technicians = input<Technician[]>();
+    readonly assigned = output<Job>();
+    readonly technicianAdded = output<Technician>();
+
+    protected readonly changing = signal(false);
 
     protected readonly since = computed(() =>
         timeSince(new Date(this.job().reportedAt), this.now()),

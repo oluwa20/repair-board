@@ -1,0 +1,17 @@
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+select,
+input {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+p {
+    margin: 6px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+}

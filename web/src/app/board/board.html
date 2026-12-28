@@ -10,10 +10,14 @@
         <div class="toolbar">
             <button #addButton type="button" (click)="open()">Add a job</button>
             <p role="status">
-                @if (lastAdded(); as job) {
-                    Added to New: {{ job.problem }}
-                }
+                {{ news() }}
             </p>
+        </div>
+    }
+    @if (technicians.error()) {
+        <div class="notice technicians-missing" role="alert">
+            <p>The list of technicians didn't load, so jobs can't be assigned right now.</p>
+            <button type="button" (click)="technicians.reload()">Try again</button>
         </div>
     }
     <div class="columns">
@@ -25,7 +29,15 @@
                 <p class="meaning">{{ column.meaning }}</p>
                 <ul>
                     @for (job of column.jobs; track job.id) {
-                        <li><app-job-card [job]="job" [now]="now()" /></li>
+                        <li>
+                            <app-job-card
+                                [job]="job"
+                                [now]="now()"
+                                [technicians]="team()"
+                                (assigned)="assign($event)"
+                                (technicianAdded)="welcome($event)"
+                            />
+                        </li>
                     } @empty {
                         <li class="empty">{{ column.whenEmpty }}</li>
                     }

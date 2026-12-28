@@ -13,6 +13,7 @@ import {
 import { AddJob } from '../add-job/add-job';
 import { Job, JobStatus } from './job';
 import { JobCard } from './job-card';
+import { Technician } from './technician';
 
 interface Column {
     status: JobStatus;
@@ -39,9 +40,15 @@ const COLUMNS: Column[] = [
 })
 export class Board {
     protected readonly jobs = httpResource<Job[]>(() => '/api/jobs');
+    protected readonly technicians = httpResource<Technician[]>(() => '/api/technicians');
+    /** Undefined until the list has loaded: nobody can be assigned before that. */
+    protected readonly team = computed(() =>
+        this.technicians.hasValue() ? this.technicians.value() : undefined,
+    );
     protected readonly now = signal(new Date());
     protected readonly adding = signal(false);
-    protected readonly lastAdded = signal<Job | undefined>(undefined);
+    /** What just changed, said once for people who can't see the card move. */
+    protected readonly news = signal('');
 
     private readonly injector = inject(Injector);
     private readonly addButton = viewChild<ElementRef<HTMLElement>>('addButton');
@@ -61,7 +68,7 @@ export class Board {
     }
 
     protected open(): void {
-        this.lastAdded.set(undefined);
+        this.news.set('');
         this.adding.set(true);
     }
 
@@ -75,7 +82,18 @@ export class Board {
         this.now.set(new Date());
         // The list runs from the longest waiting to the newest, so a new job goes last.
         this.jobs.update((jobs) => [...(jobs ?? []), job]);
-        this.lastAdded.set(job);
+        this.news.set(`Added to New: ${job.problem}`);
         this.close();
+    }
+
+    protected assign(job: Job): void {
+        this.jobs.update((jobs) => jobs?.map((other) => (other.id === job.id ? job : other)));
+        this.news.set(`${job.technician?.name} now has: ${job.problem}`);
+    }
+
+    protected welcome(technician: Technician): void {
+        this.technicians.update((technicians) =>
+            [...(technicians ?? []), technician].sort((a, b) => a.name.localeCompare(b.name)),
+        );
     }
 }

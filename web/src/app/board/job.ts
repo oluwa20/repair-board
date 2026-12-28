@@ -1,3 +1,5 @@
+import { Technician } from './technician';
+
 export type JobStatus = 'New' | 'Assigned' | 'Done';
 
 /** A repair job, as the API sends it. */
@@ -8,4 +10,5 @@ export interface Job {
     problem: string;
     status: JobStatus;
     reportedAt: string;
+    technician: Technician | null;
 }

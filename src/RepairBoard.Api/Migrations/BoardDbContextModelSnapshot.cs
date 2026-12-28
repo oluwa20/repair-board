@@ -51,11 +51,42 @@ namespace RepairBoard.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid?>("TechnicianId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TechnicianId");
 
                     b.HasIndex("Status", "ReportedAt");
 
                     b.ToTable("jobs", (string)null);
+                });
+
+            modelBuilder.Entity("RepairBoard.Api.Technicians.Technician", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("technicians", (string)null);
+                });
+
+            modelBuilder.Entity("RepairBoard.Api.Jobs.Job", b =>
+                {
+                    b.HasOne("RepairBoard.Api.Technicians.Technician", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Technician");
                 });
 #pragma warning restore 612, 618
         }
