@@ -2,12 +2,12 @@
 
 A repair company gets calls all day: a leaking air conditioner, a fridge that is warm, a washer that won't spin. Repair board shows the office every job in one place: which ones are new, who is on each, and which are finished.
 
-**Where it stands:** the first piece is here, an API that takes a repair job and lists the board. The web page comes next.
+**Where it stands:** the office can see the board in a browser. Jobs are still added through the API; a form on the page comes next.
 
 ## The first version
 
 - [x] Take a repair job and list the board (ASP.NET Core, PostgreSQL)
-- [ ] See the board: New, Assigned, Done (Angular)
+- [x] See the board: New, Assigned, Done (Angular)
 - [ ] Add a job from the page
 - [ ] Assign a technician
 - [ ] The technician's page on a phone: my jobs, mark as done
@@ -19,20 +19,26 @@ After that: live updates without a refresh, sign-in for the office and technicia
 
 ## Run it
 
-You need the .NET 10 SDK and Docker.
+You need the .NET 10 SDK, Node 22 and Docker. Start the database and the API:
 
 ```bash
 docker compose up -d
 dotnet run --project src/RepairBoard.Api
 ```
 
-Add a job, then read the board:
+Then the page, in a second terminal, and open http://localhost:4200:
+
+```bash
+cd web
+npm install
+npm start
+```
+
+Add a job, and refresh the page to see it:
 
 ```bash
 curl -X POST http://localhost:5080/api/jobs -H "Content-Type: application/json" \
   -d '{"customerName":"Adaeze Obi","address":"14 Marina Road","problem":"Air conditioner leaks water"}'
-
-curl http://localhost:5080/api/jobs
 ```
 
 | Call | What it does |
@@ -47,4 +53,11 @@ The tests run the real API against a real PostgreSQL, the one from `docker compo
 
 ```bash
 dotnet test
+```
+
+The page has its own tests, which need no database:
+
+```bash
+cd web
+npm test
 ```

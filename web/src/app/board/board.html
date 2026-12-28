@@ -1,0 +1,26 @@
+@if (jobs.error()) {
+    <div class="notice" role="alert">
+        <p>The jobs didn't load. The board can't reach its server right now.</p>
+        <button type="button" (click)="jobs.reload()">Try again</button>
+    </div>
+} @else if (jobs.hasValue()) {
+    <div class="columns">
+        @for (column of columns(); track column.status) {
+            <section [attr.aria-labelledby]="column.status">
+                <h2 [id]="column.status">
+                    {{ column.status }} <span class="count">{{ column.jobs.length }}</span>
+                </h2>
+                <p class="meaning">{{ column.meaning }}</p>
+                <ul>
+                    @for (job of column.jobs; track job.id) {
+                        <li><app-job-card [job]="job" [now]="now()" /></li>
+                    } @empty {
+                        <li class="empty">{{ column.whenEmpty }}</li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+} @else {
+    <p class="notice" role="status">Loading the jobs…</p>
+}

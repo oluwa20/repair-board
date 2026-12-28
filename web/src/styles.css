@@ -1,0 +1,28 @@
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+
+:root {
+    color-scheme: light;
+    --ink: #1b1d1f;
+    --quiet: #565c62;
+    --line: #d9dcdf;
+    --ground: #ffffff;
+    --lane: #f1f2f3;
+    /* The one accent, hi-vis orange. It only ever means: someone is waiting for us. */
+    --waiting: #b8430a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font:
+        17px/1.45 Barlow,
+        'Segoe UI',
+        system-ui,
+        sans-serif;
+}
