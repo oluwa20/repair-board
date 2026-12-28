@@ -4,6 +4,18 @@
         <button type="button" (click)="jobs.reload()">Try again</button>
     </div>
 } @else if (jobs.hasValue()) {
+    @if (adding()) {
+        <app-add-job (added)="add($event)" (closed)="close()" />
+    } @else {
+        <div class="toolbar">
+            <button #addButton type="button" (click)="open()">Add a job</button>
+            <p role="status">
+                @if (lastAdded(); as job) {
+                    Added to New: {{ job.problem }}
+                }
+            </p>
+        </div>
+    }
     <div class="columns">
         @for (column of columns(); track column.status) {
             <section [attr.aria-labelledby]="column.status">

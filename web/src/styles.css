@@ -26,3 +26,32 @@ body {
         system-ui,
         sans-serif;
 }
+
+/* Buttons look the same everywhere. */
+button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button.plain {
+    background: var(--ground);
+    color: var(--ink);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}

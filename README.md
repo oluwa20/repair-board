@@ -2,13 +2,13 @@
 
 A repair company gets calls all day: a leaking air conditioner, a fridge that is warm, a washer that won't spin. Repair board shows the office every job in one place: which ones are new, who is on each, and which are finished.
 
-**Where it stands:** the office can see the board in a browser. Jobs are still added through the API; a form on the page comes next.
+**Where it stands:** the office can see the board and add a job while the customer is on the phone. Putting a technician on a job comes next.
 
 ## The first version
 
 - [x] Take a repair job and list the board (ASP.NET Core, PostgreSQL)
 - [x] See the board: New, Assigned, Done (Angular)
-- [ ] Add a job from the page
+- [x] Add a job from the page
 - [ ] Assign a technician
 - [ ] The technician's page on a phone: my jobs, mark as done
 - [ ] Tests on every push (GitHub Actions)
@@ -34,12 +34,7 @@ npm install
 npm start
 ```
 
-Add a job, and refresh the page to see it:
-
-```bash
-curl -X POST http://localhost:5080/api/jobs -H "Content-Type: application/json" \
-  -d '{"customerName":"Adaeze Obi","address":"14 Marina Road","problem":"Air conditioner leaks water"}'
-```
+The page uses this API, which you can also call yourself:
 
 | Call | What it does |
 |---|---|

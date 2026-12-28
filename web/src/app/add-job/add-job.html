@@ -1,0 +1,38 @@
+<form
+    #formElement
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    aria-labelledby="add-job-title"
+    novalidate
+>
+    <h2 id="add-job-title">Add a job</h2>
+    <div class="fields">
+        @for (field of fields; track field.name) {
+            @let wrong = problemWith(field);
+            <div [class]="field.name">
+                <label [for]="field.name">{{ field.label }}</label>
+                <input
+                    type="text"
+                    autocomplete="off"
+                    [id]="field.name"
+                    [formControlName]="field.name"
+                    [maxLength]="field.maxLength"
+                    [attr.aria-invalid]="wrong ? true : null"
+                    [attr.aria-describedby]="wrong ? field.name + '-wrong' : null"
+                />
+                @if (wrong) {
+                    <p class="wrong" [id]="field.name + '-wrong'">{{ wrong }}</p>
+                }
+            </div>
+        }
+    </div>
+    @if (failed()) {
+        <p class="failed" role="alert">
+            The job wasn't saved. What you typed is still here, so try again.
+        </p>
+    }
+    <div class="actions">
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Adding…' : 'Add job' }}</button>
+        <button type="button" class="plain" (click)="closed.emit()">Cancel</button>
+    </div>
+</form>

@@ -64,6 +64,52 @@ describe('Board', () => {
         expect(column('New').textContent).toContain('Fridge is warm');
     });
 
+    it('adds a job from the form and shows it as new', async () => {
+        await answer([job('Fridge is warm', 'New')]);
+        await press('Add a job');
+        fill('problem', 'Oven will not light');
+        fill('address', '52 Orchard Avenue');
+        fill('customerName', 'Lena Fischer');
+        await press('Add job');
+
+        const request = api.expectOne({ method: 'POST', url: '/api/jobs' });
+        expect(request.request.body).toEqual({
+            problem: 'Oven will not light',
+            address: '52 Orchard Avenue',
+            customerName: 'Lena Fischer',
+        });
+        request.flush(job('Oven will not light', 'New'));
+        await fixture.whenStable();
+
+        expect(page.querySelector('form')).toBeNull();
+        expect(column('New').querySelector('.count')?.textContent?.trim()).toBe('2');
+        expect(column('New').textContent).toContain('Oven will not light');
+        expect(page.querySelector('[role=status]')?.textContent).toContain(
+            'Added to New: Oven will not light',
+        );
+    });
+
+    it('closes the form without adding anything', async () => {
+        await answer([]);
+        await press('Add a job');
+        fill('problem', 'Never mind');
+        await press('Cancel');
+
+        expect(page.querySelector('form')).toBeNull();
+        api.expectNone({ method: 'POST', url: '/api/jobs' });
+    });
+
+    async function press(name: string) {
+        [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!.click();
+        await fixture.whenStable();
+    }
+
+    function fill(field: string, value: string) {
+        const input = page.querySelector<HTMLInputElement>(`#${field}`)!;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+    }
+
     async function answer(jobs: Job[]) {
         api.expectOne('/api/jobs').flush(jobs);
         await fixture.whenStable();
