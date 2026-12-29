@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using RepairBoard.Api;
+using RepairBoard.Api.Companies;
 using RepairBoard.Api.Jobs;
 using RepairBoard.Api.Technicians;
 
@@ -26,12 +27,23 @@ app.UseStatusCodePages();
 app.MapJobs();
 app.MapTechnicians();
 app.MapTechnicianJobs();
+var isSample = app.Configuration.GetValue<bool>("SampleCompany");
+app.MapCompany(isSample);
 
 // Locally the database is brought up to date on start. A deployed app will do this as its own step.
 if (app.Environment.IsDevelopment())
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<BoardDbContext>().Database.MigrateAsync();
+}
+
+if (isSample)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await SampleCompany.AddTo(
+        scope.ServiceProvider.GetRequiredService<BoardDbContext>(),
+        scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow(),
+        app.Lifetime.ApplicationStopping);
 }
 
 await app.RunAsync();

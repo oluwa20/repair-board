@@ -26,6 +26,22 @@ describe('Board', () => {
 
     afterEach(() => api.verify());
 
+    it('says when the company is made up', async () => {
+        api.expectOne('/api/company').flush({ sampleName: 'Bright Kettle Repairs' });
+        await answer([]);
+
+        expect(page.querySelector('header')?.textContent).toContain(
+            'This is Bright Kettle Repairs, a made-up company.',
+        );
+    });
+
+    it('calls nothing made up when the jobs are real', async () => {
+        api.expectOne('/api/company').flush({ sampleName: null });
+        await answer([]);
+
+        expect(page.textContent).not.toContain('made-up');
+    });
+
     it('puts each job in the column for its status', async () => {
         await answer([job('Fridge is warm', 'New'), job('Oven will not light', 'Assigned')]);
 
@@ -64,6 +80,7 @@ describe('Board', () => {
     });
 
     it('offers another try when the jobs do not load', async () => {
+        api.expectOne('/api/company').flush({ sampleName: null });
         api.expectOne('/api/technicians').flush([]);
         api.expectOne('/api/jobs').flush(null, { status: 503, statusText: 'Unavailable' });
         await fixture.whenStable();
@@ -216,6 +233,7 @@ describe('Board', () => {
 
     async function answer(jobs: Job[], technicians: Technician[] = []) {
         api.match('/api/technicians').forEach((request) => request.flush(technicians));
+        api.match('/api/company').forEach((request) => request.flush({ sampleName: null }));
         api.expectOne('/api/jobs').flush(jobs);
         await fixture.whenStable();
     }

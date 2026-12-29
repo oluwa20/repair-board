@@ -46,6 +46,11 @@ export class Board {
     protected readonly team = computed(() =>
         this.technicians.hasValue() ? this.technicians.value() : undefined,
     );
+    private readonly company = httpResource<{ sampleName: string | null }>(() => '/api/company');
+    /** Set when the jobs belong to the made-up company. The board works the same if this doesn't load. */
+    protected readonly sampleName = computed(() =>
+        this.company.hasValue() ? this.company.value().sampleName : null,
+    );
     protected readonly now = signal(new Date());
     protected readonly adding = signal(false);
     /** What just changed, said once for people who can't see the card move. */

@@ -4,6 +4,12 @@
         Every repair job in one place, from the first call to the finished repair. Technicians have
         <a routerLink="/my-jobs">their own page</a> for the phone.
     </p>
+    @if (sampleName(); as name) {
+        <p class="sample">
+            This is {{ name }}, a made-up company. Add a job, put someone on it, or open a
+            technician's page.
+        </p>
+    }
 </header>
 @if (jobs.error()) {
     <div class="notice" role="alert">

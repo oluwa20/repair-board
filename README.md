@@ -14,7 +14,7 @@ A repair company gets calls all day: a leaking air conditioner, a fridge that is
 - [x] Assign a technician
 - [x] The technician's page on a phone: my jobs, mark as done
 - [x] Tests on every push (GitHub Actions)
-- [ ] A made-up company with sample jobs, so a first visit makes sense at once
+- [x] A made-up company with sample jobs, so a first visit makes sense at once
 - [ ] Live on Azure
 
 After that: live updates without a refresh, sign-in for the office and technicians, a page where the customer follows their repair, visit times, photos, search, a late-job warning and a weekly summary.
@@ -27,6 +27,8 @@ You need the .NET 10 SDK, Node 22 and Docker. Start the database and the API:
 docker compose up -d
 dotnet run --project src/RepairBoard.Api
 ```
+
+The first start fills the empty board with Bright Kettle Repairs, a made-up company. To start with an empty board instead, set `SampleCompany` to `false` in `src/RepairBoard.Api/appsettings.Development.json`.
 
 Then the page, in a second terminal, and open http://localhost:4200 for the office or http://localhost:4200/my-jobs for a technician:
 
@@ -48,6 +50,7 @@ The page uses this API, which you can also call yourself:
 | `PUT /api/technicians/{id}/jobs/{jobId}/done` | Mark a job done. Refused if the job is with someone else by then. |
 | `GET /api/technicians` | List the technicians by name. |
 | `POST /api/technicians` | Add a technician. |
+| `GET /api/company` | Says whether the jobs belong to the made-up company. |
 
 ## Test it
 
