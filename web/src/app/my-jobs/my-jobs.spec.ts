@@ -54,7 +54,7 @@ describe("The technician's page", () => {
         );
         await settle();
 
-        expect(page.querySelector('.purpose')?.textContent).toContain('1 repair to do');
+        expect(page.querySelector('.purpose')?.textContent?.trim()).toBe('1 repair to do.');
         expect(toDo()).not.toContain('Fridge is warm');
         expect(section('done')).toContain('Fridge is warm');
         expect(news()).toBe('Done: Fridge is warm');

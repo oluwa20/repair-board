@@ -7,9 +7,10 @@
 } @else if (mine(); as mine) {
     <h1>{{ mine.technician.name }}</h1>
     <p class="purpose">
-        @if (toDo().length > 0) {
-            {{ toDo().length }} {{ toDo().length === 1 ? 'repair' : 'repairs' }} to do. The one at
-            the top has waited longest.
+        @if (toDo().length > 1) {
+            {{ toDo().length }} repairs to do. The one at the top has waited longest.
+        } @else if (toDo().length === 1) {
+            1 repair to do.
         } @else {
             No repairs to do right now.
         }
