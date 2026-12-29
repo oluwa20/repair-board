@@ -36,7 +36,8 @@ public sealed record JobResponse(
     string Problem,
     JobStatus Status,
     DateTimeOffset ReportedAt,
-    TechnicianResponse? Technician)
+    TechnicianResponse? Technician,
+    DateTimeOffset? FinishedAt)
 {
     public static JobResponse From(Job job) =>
         new(
@@ -46,5 +47,6 @@ public sealed record JobResponse(
             job.Problem,
             job.Status,
             job.ReportedAt,
-            job.Technician is null ? null : TechnicianResponse.From(job.Technician));
+            job.Technician is null ? null : TechnicianResponse.From(job.Technician),
+            job.FinishedAt);
 }

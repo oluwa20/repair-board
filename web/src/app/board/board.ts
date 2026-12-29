@@ -10,6 +10,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AddJob } from '../add-job/add-job';
 import { Job, JobStatus } from './job';
 import { JobCard } from './job-card';
@@ -34,7 +35,7 @@ const COLUMNS: Column[] = [
 /** The office's view: every job, in the column that says where it stands. */
 @Component({
     selector: 'app-board',
-    imports: [AddJob, JobCard],
+    imports: [AddJob, JobCard, RouterLink],
     templateUrl: './board.html',
     styleUrl: './board.css',
 })

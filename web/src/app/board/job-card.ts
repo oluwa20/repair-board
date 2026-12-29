@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { AssignJob } from '../assign-job/assign-job';
 import { Job } from './job';
 import { Technician } from './technician';
@@ -13,9 +13,11 @@ import { timeSince } from './time-since';
         <p>{{ job().address }}</p>
         <p>{{ job().customerName }}</p>
         @if (job().status === 'New') {
-            <p class="waiting">Waiting {{ since() }}</p>
+            <p class="waiting">Waiting {{ since(job().reportedAt) }}</p>
+        } @else if (job().finishedAt; as finishedAt) {
+            <p>Finished {{ ago(finishedAt) }}</p>
         } @else {
-            <p>Reported {{ since() }} ago</p>
+            <p>Reported {{ ago(job().reportedAt) }}</p>
         }
         @if (job().technician; as technician) {
             <p class="technician">
@@ -95,7 +97,11 @@ export class JobCard {
 
     protected readonly changing = signal(false);
 
-    protected readonly since = computed(() =>
-        timeSince(new Date(this.job().reportedAt), this.now()),
-    );
+    protected since(time: string): string {
+        return timeSince(new Date(time), this.now());
+    }
+
+    protected ago(time: string): string {
+        return `${this.since(time)} ago`;
+    }
 }

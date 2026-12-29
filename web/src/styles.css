@@ -27,6 +27,37 @@ body {
         sans-serif;
 }
 
+h1 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+/* The sentence under a page's title that says what the page is for. */
+.purpose {
+    max-width: 60ch;
+    margin: 8px 0 28px;
+    color: var(--quiet);
+    font-size: 19px;
+}
+
+a {
+    color: inherit;
+}
+
+.notice {
+    margin: 0;
+    padding: 24px;
+    border-radius: 10px;
+    background: var(--lane);
+}
+
+.notice p {
+    margin: 0 0 14px;
+}
+
 /* Fields and buttons look the same everywhere. */
 input,
 select {
@@ -61,6 +92,7 @@ button:disabled {
     cursor: default;
 }
 
+a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {

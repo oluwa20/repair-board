@@ -56,7 +56,7 @@ export class AssignJob {
                     this.saving.set(false);
                     this.wrong.set(
                         response.status === 409
-                            ? 'This job is already done. Refresh the board to see it.'
+                            ? 'This job is already done, or it just changed. Refresh the board to see it.'
                             : "That didn't save. Try again.",
                     );
                 },

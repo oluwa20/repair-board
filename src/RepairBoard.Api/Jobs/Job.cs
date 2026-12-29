@@ -27,6 +27,9 @@ public sealed class Job
 
     public Technician? Technician { get; private set; }
 
+    /// <summary>When the technician marked it done. Empty until then.</summary>
+    public DateTimeOffset? FinishedAt { get; private set; }
+
     /// <summary>Every job starts as <see cref="JobStatus.New"/>, with nobody on it yet.</summary>
     public static Job Report(string customerName, string address, string problem, DateTimeOffset reportedAt) => new()
     {
@@ -51,6 +54,27 @@ public sealed class Job
 
         Technician = technician;
         Status = JobStatus.Assigned;
+        return true;
+    }
+
+    /// <summary>
+    /// Marks the job done by the technician who has it. Saying so twice, as a phone with a weak signal may,
+    /// keeps the first time.
+    /// </summary>
+    /// <returns>False when the job isn't with this technician.</returns>
+    public bool TryFinish(Guid technicianId, DateTimeOffset finishedAt)
+    {
+        if (Technician?.Id != technicianId)
+        {
+            return false;
+        }
+
+        if (Status != JobStatus.Done)
+        {
+            Status = JobStatus.Done;
+            FinishedAt = finishedAt;
+        }
+
         return true;
     }
 }

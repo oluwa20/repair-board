@@ -1,0 +1,58 @@
+@if (unknown()) {
+    <h1>My jobs</h1>
+    <p class="purpose" role="alert">
+        This link doesn't belong to anyone on the list.
+        <a routerLink="/my-jobs">Choose your name</a>
+    </p>
+} @else if (mine(); as mine) {
+    <h1>{{ mine.technician.name }}</h1>
+    <p class="purpose">
+        @if (toDo().length > 0) {
+            {{ toDo().length }} {{ toDo().length === 1 ? 'repair' : 'repairs' }} to do. The one at
+            the top has waited longest.
+        } @else {
+            No repairs to do right now.
+        }
+    </p>
+    @if (latest.error()) {
+        <div class="notice stale" role="alert">
+            <p>This list may be out of date. It couldn't be refreshed.</p>
+            <button type="button" (click)="latest.reload()">Try again</button>
+        </div>
+    }
+    <p #newsLine class="news" role="status" tabindex="-1">{{ news() }}</p>
+    @if (toDo().length > 0) {
+        <section aria-labelledby="to-do">
+            <h2 id="to-do">To do</h2>
+            @for (job of toDo(); track job.id) {
+                <app-my-job
+                    [technicianId]="technicianId()"
+                    [job]="job"
+                    [now]="now()"
+                    (finished)="finish($event)"
+                    (gone)="drop($event)"
+                />
+            }
+        </section>
+    }
+    @if (done().length > 0) {
+        <section aria-labelledby="done">
+            <h2 id="done">Done in the last 7 days</h2>
+            @for (job of done(); track job.id) {
+                <app-my-job [technicianId]="technicianId()" [job]="job" [now]="now()" />
+            }
+        </section>
+    }
+    <p class="switch">
+        <a routerLink="/my-jobs">Not {{ mine.technician.name }}?</a>
+    </p>
+} @else if (latest.error()) {
+    <h1>My jobs</h1>
+    <div class="notice stale" role="alert">
+        <p>Your jobs didn't load. Check your signal.</p>
+        <button type="button" (click)="latest.reload()">Try again</button>
+    </div>
+} @else {
+    <h1>My jobs</h1>
+    <p class="purpose" role="status">Loading your jobs…</p>
+}

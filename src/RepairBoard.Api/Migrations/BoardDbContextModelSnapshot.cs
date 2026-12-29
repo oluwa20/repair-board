@@ -38,6 +38,9 @@ namespace RepairBoard.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Problem")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -53,6 +56,12 @@ namespace RepairBoard.Api.Migrations
 
                     b.Property<Guid?>("TechnicianId")
                         .HasColumnType("uuid");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id");
 

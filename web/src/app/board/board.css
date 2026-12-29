@@ -42,19 +42,8 @@ ul {
     color: var(--quiet);
 }
 
-.notice {
-    margin: 0;
-    padding: 24px;
-    border-radius: 10px;
-    background: var(--lane);
-}
-
 .technicians-missing {
     margin-bottom: 20px;
-}
-
-.notice p {
-    margin: 0 0 14px;
 }
 
 .toolbar {

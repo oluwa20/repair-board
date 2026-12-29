@@ -11,4 +11,5 @@ export interface Job {
     status: JobStatus;
     reportedAt: string;
     technician: Technician | null;
+    finishedAt: string | null;
 }

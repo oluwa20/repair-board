@@ -25,6 +25,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapJobs();
 app.MapTechnicians();
+app.MapTechnicianJobs();
 
 // Locally the database is brought up to date on start. A deployed app will do this as its own step.
 if (app.Environment.IsDevelopment())

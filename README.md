@@ -4,7 +4,7 @@
 
 A repair company gets calls all day: a leaking air conditioner, a fridge that is warm, a washer that won't spin. Repair board shows the office every job in one place: which ones are new, who is on each, and which are finished.
 
-**Where it stands:** the office can add a job while the customer is on the phone, and put a technician on it. A page for the technicians comes next.
+**Where it stands:** the office adds a job while the customer is on the phone and puts a technician on it. The technician sees their own jobs on a phone and marks them done. There is no sign-in yet, so technicians choose their name from a list.
 
 ## The first version
 
@@ -12,7 +12,7 @@ A repair company gets calls all day: a leaking air conditioner, a fridge that is
 - [x] See the board: New, Assigned, Done (Angular)
 - [x] Add a job from the page
 - [x] Assign a technician
-- [ ] The technician's page on a phone: my jobs, mark as done
+- [x] The technician's page on a phone: my jobs, mark as done
 - [x] Tests on every push (GitHub Actions)
 - [ ] A made-up company with sample jobs, so a first visit makes sense at once
 - [ ] Live on Azure
@@ -28,7 +28,7 @@ docker compose up -d
 dotnet run --project src/RepairBoard.Api
 ```
 
-Then the page, in a second terminal, and open http://localhost:4200:
+Then the page, in a second terminal, and open http://localhost:4200 for the office or http://localhost:4200/my-jobs for a technician:
 
 ```bash
 cd web
@@ -44,6 +44,8 @@ The page uses this API, which you can also call yourself:
 | `GET /api/jobs` | List the board, longest waiting first. Add `?status=New` for one column. |
 | `GET /api/jobs/{id}` | Open one job. |
 | `PUT /api/jobs/{id}/technician` | Put a technician on a job, or hand it to another one. A finished job is refused. |
+| `GET /api/technicians/{id}/jobs` | One technician's jobs, with those finished in the last 7 days. |
+| `PUT /api/technicians/{id}/jobs/{jobId}/done` | Mark a job done. Refused if the job is with someone else by then. |
 | `GET /api/technicians` | List the technicians by name. |
 | `POST /api/technicians` | Add a technician. |
 

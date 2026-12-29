@@ -22,6 +22,9 @@ public sealed class BoardDbContext(DbContextOptions<BoardDbContext> options) : D
             job.Property(j => j.Status).HasConversion<string>().HasMaxLength(20);
             job.HasIndex(j => new { j.Status, j.ReportedAt });
             job.HasOne(j => j.Technician).WithMany().OnDelete(DeleteBehavior.Restrict);
+            // PostgreSQL's own row version. Without it, the office handing a job on at the moment its technician
+            // finishes it would quietly undo the finish.
+            job.Property<uint>("xmin").IsRowVersion();
         });
 
         modelBuilder.Entity<Technician>(technician =>

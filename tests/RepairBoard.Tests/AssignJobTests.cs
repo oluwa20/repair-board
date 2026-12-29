@@ -1,9 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using RepairBoard.Api;
 
 namespace RepairBoard.Tests;
 
@@ -44,12 +41,9 @@ public sealed class AssignJobTests(BoardApi api) : IClassFixture<BoardApi>
     public async Task A_finished_job_keeps_its_technician()
     {
         var job = await AddJob();
-        await Assign(job, await AddTechnician("Finisher"));
-        await using (var scope = api.Services.CreateAsyncScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<BoardDbContext>().Database
-                .ExecuteSqlAsync($"""UPDATE jobs SET "Status" = 'Done' WHERE "Id" = {job}""", Cancellation);
-        }
+        var finisher = await AddTechnician("Finisher");
+        await Assign(job, finisher);
+        await _client.PutAsync($"/api/technicians/{finisher}/jobs/{job}/done", null, Cancellation);
 
         var response = await Assign(job, await AddTechnician("Too late"));
 

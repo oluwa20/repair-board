@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Board } from './board';
 import { Job, JobStatus } from './job';
 import { Technician } from './technician';
@@ -15,7 +16,7 @@ describe('Board', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting()],
+            providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
         });
         api = TestBed.inject(HttpTestingController);
         fixture = TestBed.createComponent(Board);
@@ -53,6 +54,13 @@ describe('Board', () => {
 
         expect(column('New').textContent).toContain('Waiting 2 hours');
         expect(column('Done').textContent).toContain('Reported 2 hours ago');
+    });
+
+    it('says when a finished job was finished', async () => {
+        const finishedAt = new Date(Date.now() - 20.5 * 60 * 1000).toISOString();
+        await answer([{ ...job('Oven will not light', 'Done'), finishedAt }]);
+
+        expect(column('Done').textContent).toContain('Finished 20 minutes ago');
     });
 
     it('offers another try when the jobs do not load', async () => {
@@ -225,6 +233,7 @@ function job(problem: string, status: JobStatus): Job {
         problem,
         status,
         technician: null,
+        finishedAt: null,
         reportedAt: new Date(Date.now() - 2.5 * 60 * 60 * 1000).toISOString(),
     };
 }

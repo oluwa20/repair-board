@@ -74,7 +74,16 @@ public static class JobEndpoints
             return TypedResults.Problem("This job is already done.", statusCode: StatusCodes.Status409Conflict);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TypedResults.Problem(
+                "This job changed a moment ago. Look at it again first.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         return TypedResults.Ok(JobResponse.From(job));
     }
 }
